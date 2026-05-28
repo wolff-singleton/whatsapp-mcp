@@ -24,7 +24,7 @@ def test_send_audio_removes_converted_temp_file(tmp_path, monkeypatch, status_co
     src.write_bytes(b"not really mp3")
     converted = tmp_path / "converted.ogg"
 
-    def fake_convert(path):
+    def fake_convert(path, **kwargs):
         converted.write_bytes(b"ogg")
         return str(converted)
 
@@ -43,7 +43,7 @@ def test_send_audio_removes_converted_temp_file_after_request_exception(tmp_path
     src.write_bytes(b"not really mp3")
     converted = tmp_path / "converted.ogg"
 
-    def fake_convert(path):
+    def fake_convert(path, **kwargs):
         converted.write_bytes(b"ogg")
         return str(converted)
 
