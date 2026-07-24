@@ -63,6 +63,8 @@ func (c *connectionManager) replaceDeletedClient(newDevice func() *store.Device,
 	if old.Store.Deleted {
 		next := whatsmeow.NewClient(newDevice(), old.Log)
 		next.EnableAutoReconnect = false
+		// Keep the WHATSAPP_ALLOWED_ACCOUNTS pairing lock on the fresh client.
+		next.PrePairCallback = old.PrePairCallback
 		register(next)
 		c.client.Store(next)
 	}

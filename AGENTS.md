@@ -109,6 +109,7 @@ For PR creation, hosted review, CI, and merge readiness, use the installed `baby
 | `WHATSAPP_HUB_URL` | `http://localhost:8767/ui/whatsapp` | AutoHub status/pairing page opened by macOS bridge notifications |
 | `WHATSAPP_MEDIA_ROOTS` | `~/.local/share/whatsapp-mcp/outbox` | Path-list of directories allowed for outbound media files |
 | `WHATSAPP_ALLOWED_NUMBERS` | unset (full access) | Comma-separated phone numbers (full international form, no `+`/leading `0`) this MCP server instance may read from and send to. When set, all other DMs and **all** groups are hidden. Enforced in `whatsapp.py`; per-instance, so each project/LLM can scope one shared account. |
+| `WHATSAPP_ALLOWED_ACCOUNTS` | unset (any account) | Comma/space-separated phone numbers the **bridge itself** may pair with. A QR scan from any other account is rejected in `PrePairCallback`, before credentials are stored. Distinct from `WHATSAPP_ALLOWED_NUMBERS` (which scopes MCP reads/sends, not pairing). |
 | `WHATSAPP_DEVICE_NAME` | `whatsmeow` (whatsmeow default) | Linked-device label shown in WhatsApp > Linked Devices. Applied at pair time only (`store.DeviceProps.Os`); re-pair to change |
 | `WHATSAPP_MCP_TRANSPORT` | `stdio` | MCP transport to serve clients: `stdio`, `http`, or `sse` |
 | `WHATSAPP_MCP_HOST` | `127.0.0.1` | Bind address for the `http`/`sse` transports |
