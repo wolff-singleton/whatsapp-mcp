@@ -258,3 +258,77 @@ class TestGetContactGuard:
         assert "error" not in result
         assert result["jid"] == ALLOWED
         assert result["name"] == "Allowed"
+
+
+class _ReactOkResponse(_OkResponse):
+    def json(self):
+        return {"ok": True}
+
+
+def _record_posts(monkeypatch, response):
+    calls = []
+    monkeypatch.setattr(whatsapp.requests, "post", lambda *a, **k: calls.append(a) or response)
+    return calls
+
+
+class TestReactionGuard:
+    @pytest.mark.parametrize("recipient", [BLOCKED, GROUP])
+    def test_blocked_chat_rejected_before_bridge(self, db, allowlist, monkeypatch, recipient):
+        calls = _record_posts(monkeypatch, _ReactOkResponse())
+        ok, msg = whatsapp.send_reaction(recipient, "m1", "👍", sender_jid=ALLOWED)
+        assert ok is False
+        assert "allowed contacts" in msg
+        assert calls == []
+
+    def test_allowed_contact_reacts(self, db, allowlist, monkeypatch):
+        calls = _record_posts(monkeypatch, _ReactOkResponse())
+        assert whatsapp.send_reaction(ALLOWED, "m1", "👍") == (True, "Reaction sent")
+        assert len(calls) == 1
+
+
+class TestReadReceiptGuard:
+    @pytest.mark.parametrize("chat_jid", [BLOCKED, GROUP])
+    def test_blocked_chat_rejected_before_bridge(self, db, allowlist, monkeypatch, chat_jid):
+        calls = _record_posts(monkeypatch, _OkResponse())
+        ok, msg = whatsapp.mark_messages_read(["m1"], chat_jid, sender_jid=ALLOWED)
+        assert ok is False
+        assert "allowed contacts" in msg
+        assert calls == []
+
+    def test_allowed_contact_marked_read(self, db, allowlist, monkeypatch):
+        calls = _record_posts(monkeypatch, _OkResponse())
+        assert whatsapp.mark_messages_read(["m1"], ALLOWED) == (True, "sent")
+        assert len(calls) == 1
+
+
+class TestTranscriptGuard:
+    @pytest.fixture
+    def lookups(self, monkeypatch):
+        calls = []
+
+        def stored(db_path, message_id, chat_jid):
+            calls.append(("stored", chat_jid))
+            return "[transcript (whisper base)] hello"
+
+        def download(message_id, chat_jid):
+            calls.append(("download", chat_jid))
+            return None
+
+        monkeypatch.setattr(mcp_main.transcription, "stored_transcript", stored)
+        monkeypatch.setattr(mcp_main, "whatsapp_download_media", download)
+        return calls
+
+    @pytest.mark.parametrize("chat_jid", [BLOCKED, GROUP])
+    @pytest.mark.parametrize("force", [False, True])
+    def test_blocked_chat_rejected_before_lookup(self, db, allowlist, lookups, chat_jid, force):
+        result = mcp_main.transcribe_audio("m1", chat_jid, force=force)
+        assert result["success"] is False
+        assert "allowed contacts" in result["message"]
+        assert "transcript" not in result
+        assert lookups == []
+
+    def test_allowed_contact_gets_stored_transcript(self, db, allowlist, lookups):
+        result = mcp_main.transcribe_audio("m1", ALLOWED)
+        assert result["success"] is True
+        assert result["transcript"] == "[transcript (whisper base)] hello"
+        assert lookups == [("stored", ALLOWED)]

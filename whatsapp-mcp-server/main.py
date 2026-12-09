@@ -563,6 +563,13 @@ def transcribe_audio(message_id: str, chat_jid: str, force: bool = False) -> dic
     Returns:
         A dictionary with success status and the transcript
     """
+    # Gate before the stored-transcript lookup, which reads messages.db directly.
+    if not whatsapp_is_allowed(chat_jid):
+        return {
+            "success": False,
+            "message": "Chat is not in the allowed contacts for this session (WHATSAPP_ALLOWED_NUMBERS)",
+        }
+
     if not force:
         existing = transcription.stored_transcript(MESSAGES_DB_PATH, message_id, chat_jid)
         if existing:

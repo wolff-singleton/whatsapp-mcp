@@ -634,7 +634,8 @@ Copy `.env.example` to `.env` and configure as needed:
 
 Set `WHATSAPP_ALLOWED_NUMBERS` to scope a single MCP server instance to a fixed
 set of direct-message contacts. When it is set, every read tool (listing chats,
-messages, contacts, context, downloads) and every send tool is limited to those
+messages, contacts, context, downloads, voice transcripts) and every send tool
+(messages, files, audio, reactions, read receipts) is limited to those
 numbers — all other DMs and **all** group chats are hidden as if they did not
 exist. Leave it unset (the default) for full access.
 

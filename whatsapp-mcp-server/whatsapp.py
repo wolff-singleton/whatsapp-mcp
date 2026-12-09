@@ -1480,6 +1480,9 @@ def send_reaction(
         if not message_id:
             return False, "Message ID must be provided"
 
+        if not is_allowed(recipient):
+            return False, "Recipient is not in the allowed contacts for this session (WHATSAPP_ALLOWED_NUMBERS)"
+
         url = f"{WHATSAPP_API_BASE_URL}/react"
         payload: dict[str, Any] = {
             "recipient": recipient,
@@ -1520,6 +1523,8 @@ def mark_messages_read(
             return False, "At least one non-empty message ID must be provided"
         if not chat_jid:
             return False, "Chat JID must be provided"
+        if not is_allowed(chat_jid):
+            return False, "Chat is not in the allowed contacts for this session (WHATSAPP_ALLOWED_NUMBERS)"
         if chat_jid.endswith("@g.us") and not sender_jid:
             return False, "Sender JID must be provided for group read receipts"
 
