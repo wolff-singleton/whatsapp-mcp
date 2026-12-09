@@ -30,7 +30,7 @@ This is a **personal fork** of [`verygoodplugins/whatsapp-mcp`](https://github.c
   git push origin personal
   ```
 
-- **Git operations are performed by Codex**, not Claude Code. Claude Code edits working-tree files only; Codex handles staging, committing, and rebasing.
+- Both Claude Code and Codex may perform Git operations in this repository.
 - **Create commits on `personal` only.** Do not commit directly on `main` or any other branch.
 
 ## Architecture (read first)
